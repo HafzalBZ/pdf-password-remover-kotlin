@@ -15,7 +15,10 @@ fun decryptPdf(file: Path, password: String): ByteArray {
             if (process.waitFor() != 0) throw IOException("Unable to unlock PDF")
             return output
         } finally {
-            process.destroyForcibly()
+            if (process.isAlive) {
+                process.destroyForcibly()
+                process.waitFor()
+            }
         }
     }
 }

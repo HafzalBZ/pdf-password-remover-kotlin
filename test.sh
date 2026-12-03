@@ -4,7 +4,13 @@ if command -v qpdf >/dev/null 2>&1; then
     echo 'A system qpdf executable is present' >&2
     exit 1
 fi
-engine="$PWD/src/main/resources/pdf-remover-engine/qpdf"
+case "$(uname -s):$(uname -m)" in
+    Linux:aarch64) engine="$PWD/src/main/resources/pdf-remover-engine/qpdf" ;;
+    Linux:x86_64) engine="$PWD/src/main/resources/pdf-remover-engine/qpdf-x86_64" ;;
+    Darwin:arm64) engine="$PWD/src/main/resources/pdf-remover-engine/macos-arm64/bin/qpdf" ;;
+    Darwin:x86_64) engine="$PWD/src/main/resources/pdf-remover-engine/macos-x86_64/bin/qpdf" ;;
+    *) echo 'Unexpected test architecture' >&2; exit 1 ;;
+esac
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 "$engine" --empty --encrypt test-secret owner-secret 256 -- "$work/protected.pdf"
