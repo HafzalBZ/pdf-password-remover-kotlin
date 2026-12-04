@@ -9,6 +9,9 @@ repositories { mavenCentral() }
 application { mainClass.set("io.github.hafzalbz.Smoke") }
 publishing {
     publications {
-        create<MavenPublication>("library") { from(components["java"]) }
+        create<MavenPublication>("library") {
+            artifactId = "pdf-password-remover-kotlin"
+            from(components["java"])
+        }
     }
 }
